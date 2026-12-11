@@ -27,6 +27,9 @@ import kotlinx.coroutines.launch
 
 private const val NETWORK_ERROR = "Tidak dapat terhubung ke server. Cek alamat dan WiFi."
 
+// VNU = CV + 130 (sama dengan rumus di backend)
+private const val VNU_OFFSET = 130.0
+
 private suspend fun apiFor(context: Context): ApiService =
     ApiClient.api(context, TokenStore.getServer(context))
 
@@ -52,7 +55,6 @@ private fun calcTotalBbc(servers: Double, dbValues: List<Double>, cv: Double): D
 @Composable
 fun ServerGroupScreen(title: String, onGroupClick: (Int) -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     var accounts by remember { mutableStateOf<List<AccountDto>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -368,7 +370,6 @@ private fun AccountFormDialog(
         }
     }
     var cv by remember { mutableStateOf(initial?.let { formatQty(it.currentVg) } ?: "0") }
-    var vnu by remember { mutableStateOf(initial?.let { formatQty(it.vgNextUpdate) } ?: "130") }
     var devId by remember { mutableStateOf(initial?.devId ?: "") }
     var email by remember { mutableStateOf(initial?.email ?: "") }
     var saving by remember { mutableStateOf(false) }
@@ -376,7 +377,9 @@ private fun AccountFormDialog(
 
     val serverNum = serverText.toIntOrNull() ?: 0
     val dbNums = dbInputs.map { it.toDoubleOrNull() ?: 0.0 }
-    val preview = calcTotalBbc(serverNum.toDouble(), dbNums, cv.toDoubleOrNull() ?: 0.0)
+    val cvNum = cv.toDoubleOrNull() ?: 0.0
+    val preview = calcTotalBbc(serverNum.toDouble(), dbNums, cvNum)
+    val vnuCalc = cvNum + VNU_OFFSET
     val canSave = !saving && account.isNotBlank() && serverNum > 0
 
     AlertDialog(
@@ -390,12 +393,16 @@ private fun AccountFormDialog(
                     FormField("Double VG ${i + 1}", value) { dbInputs[i] = it }
                 }
                 FormField("CV (Current VG)", cv) { cv = it }
-                FormField("VNU (VG Next Update)", vnu) { vnu = it }
                 FormField("DEV ID", devId, numeric = false) { devId = it }
                 FormField("EMAIL", email, numeric = false) { email = it }
 
                 Text(
                     text = "TBBC otomatis: ${formatQty(preview)}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    text = "VNU otomatis (CV + 130): ${formatQty(vnuCalc)}",
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -436,8 +443,8 @@ private fun AccountFormDialog(
                         account = account.trim(),
                         serverCode = serverNum,
                         dbValues = dbNums,
-                        currentVg = cv.toDoubleOrNull() ?: 0.0,
-                        vgNextUpdate = vnu.toDoubleOrNull() ?: 0.0,
+                        currentVg = cvNum,
+                        vgNextUpdate = vnuCalc,
                         devId = devId.trim(),
                         email = email.trim(),
                         version = initial?.version
