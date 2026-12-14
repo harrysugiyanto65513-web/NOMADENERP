@@ -5,9 +5,13 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.nomaden.nomadenerp.data.TokenStore
 import com.nomaden.nomadenerp.ui.theme.NOMADENERPTheme
 
 class MainActivity : ComponentActivity() {
@@ -28,9 +32,18 @@ fun stockModeTitle(mode: String): String =
 
 @Composable
 fun AppNavigation() {
+    val context = LocalContext.current
     val navController = rememberNavController()
 
-    NavHost(navController = navController, startDestination = "login") {
+    // Kalau token masih tersimpan, langsung ke menu utama. Kalau tidak, ke login.
+    val startRoute by produceState<String?>(initialValue = null) {
+        value = if (TokenStore.getToken(context) != null) "home" else "login"
+    }
+
+    // Tunggu sampai tahu layar awal, supaya login tidak sempat tampil sebentar
+    val start = startRoute ?: return
+
+    NavHost(navController = navController, startDestination = start) {
         composable("login") {
             LoginScreen(
                 onLoginSuccess = {
@@ -47,13 +60,29 @@ fun AppNavigation() {
         composable("home") {
             HomeScreen(
                 onModuleClick = { name ->
-                    if (name == "STOCK") {
-                        navController.navigate("stock_menu")
-                    } else {
-                        navController.navigate("module/$name")
+                    when (name) {
+                        "STOCK" -> navController.navigate("stock_menu")
+                        "ORDER" -> navController.navigate("order")
+                        "SALES" -> navController.navigate("rekap_sales")
+                        "LIST PRODUK" -> navController.navigate("produk")
+                        else -> navController.navigate("module/$name")
+                    }
+                },
+                onLogout = {
+                    navController.navigate("login") {
+                        popUpTo(navController.graph.id) { inclusive = true }
                     }
                 }
             )
+        }
+        composable("produk") {
+            ProdukScreen(onBack = { navController.popBackStack() })
+        }
+        composable("order") {
+            OrderScreen(onBack = { navController.popBackStack() })
+        }
+        composable("rekap_sales") {
+            RekapSalesScreen(onBack = { navController.popBackStack() })
         }
         composable("stock_menu") {
             StockMenuScreen(

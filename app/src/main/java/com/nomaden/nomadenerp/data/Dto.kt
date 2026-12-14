@@ -53,3 +53,121 @@ data class AccountRequest(
     val email: String,
     val version: Int? = null
 )
+
+data class ProductDto(
+    val id: Int,
+    val code: String,
+    val name: String,
+    val bbcQty: Int,
+    val price: Int,
+    val isActive: Boolean
+)
+
+data class ProductRequest(
+    val code: String,
+    val name: String,
+    val bbcQty: Int,
+    val price: Int,
+    val isActive: Boolean = true
+)
+
+data class ProductMini(
+    val code: String,
+    val name: String,
+    val bbcQty: Int? = null
+)
+
+data class OrderLineDto(
+    val productId: Int,
+    val qty: Int,
+    val unitPrice: Int,
+    val subtotal: Int,
+    val product: ProductMini?
+)
+
+data class OrderDto(
+    val id: Int,
+    val orderNo: String,
+    val customerName: String,
+    val city: String,
+    val paymentMethod: String,
+    val status: String,
+    val total: Int,
+    val items: List<OrderLineDto>,
+    val gameId: String? = null
+)
+
+data class OrderLineRequest(
+    val productId: Int,
+    val qty: Int
+)
+
+data class OrderUpdateRequest(
+    val customerName: String,
+    val city: String,
+    val paymentMethod: String,
+    val status: String,
+    val items: List<OrderLineRequest>,
+    val gameId: String = ""
+)
+
+data class OrderCreateRequest(
+    val customerName: String,
+    val city: String,
+    val paymentMethod: String,
+    val items: List<OrderLineRequest>,
+    val gameId: String = ""
+)
+
+data class ParseRequest(
+    val text: String
+)
+
+data class ParsedItem(
+    val productId: Int,
+    val qty: Int
+)
+
+data class ParseResponse(
+    val customerName: String,
+    val city: String,
+    val paymentMethod: String,
+    val items: List<ParsedItem>,
+    val notes: String,
+    val warnings: List<String>,
+    val gameId: String? = null
+)
+
+// Rekap Sales: detail satu orderan di dalam sebuah periode
+data class SalesOrderDto(
+    val orderNo: String,
+    val customerName: String,
+    val gameId: String,
+    val paymentMethod: String,
+    val bbc: Int,
+    val total: Int,
+    val completedAt: String
+)
+
+// Rekap Sales: satu periode (hari, minggu, atau bulan)
+data class SalesBucketDto(
+    val label: String,
+    val orders: Int,
+    val revenue: Int,
+    val bbc: Int,
+    val items: List<SalesOrderDto> = emptyList()
+)
+
+data class SalesTotalsDto(
+    val orders: Int,
+    val revenue: Int,
+    val bbc: Int
+)
+
+data class SalesSummaryDto(
+    val period: String,
+    val from: String,
+    val to: String,
+    val buckets: List<SalesBucketDto>,
+    val totals: SalesTotalsDto
+)

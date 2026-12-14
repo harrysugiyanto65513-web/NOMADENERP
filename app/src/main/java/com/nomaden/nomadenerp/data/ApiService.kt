@@ -28,4 +28,38 @@ interface ApiService {
 
     @DELETE("accounts/{id}")
     suspend fun deleteAccount(@Path("id") id: Int): Response<Unit>
+
+    @GET("products")
+    suspend fun listProducts(): Response<List<ProductDto>>
+
+    @POST("products")
+    suspend fun createProduct(@Body body: ProductRequest): Response<ProductDto>
+
+    @PUT("products/{id}")
+    suspend fun updateProduct(@Path("id") id: Int, @Body body: ProductRequest): Response<ProductDto>
+
+    @DELETE("products/{id}")
+    suspend fun deleteProduct(@Path("id") id: Int): Response<Unit>
+
+    @GET("orders")
+    suspend fun listOrders(@Query("status") status: String? = null): Response<List<OrderDto>>
+
+    @POST("orders")
+    suspend fun createOrder(@Body body: OrderCreateRequest): Response<OrderDto>
+
+    @POST("orders/parse")
+    suspend fun parseOrder(@Body body: ParseRequest): Response<ParseResponse>
+
+    @PUT("orders/{id}")
+    suspend fun updateOrder(@Path("id") id: Int, @Body body: OrderUpdateRequest): Response<OrderDto>
+
+    @DELETE("orders/{id}")
+    suspend fun deleteOrder(@Path("id") id: Int): Response<Unit>
+
+    @GET("orders/sales")
+    suspend fun salesSummary(
+        @Query("period") period: String,
+        @Query("from") from: String,
+        @Query("to") to: String
+    ): Response<SalesSummaryDto>
 }
