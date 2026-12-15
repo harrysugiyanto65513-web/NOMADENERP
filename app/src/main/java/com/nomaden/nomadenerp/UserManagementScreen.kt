@@ -11,7 +11,7 @@ import androidx.compose.ui.unit.dp
 import com.nomaden.nomadenerp.data.ApiClient
 import com.nomaden.nomadenerp.data.LoginLogDto
 import com.nomaden.nomadenerp.data.TokenStore
-import com.nomaden.nomadenerp.data.UserDto
+import com.nomaden.nomadenerp.data.AdminUserDto
 import kotlinx.coroutines.launch
 
 private fun serverMessage(raw: String?, fallback: String): String {
@@ -30,11 +30,11 @@ fun UserManagementScreen(
     val scope = rememberCoroutineScope()
 
     var tab by remember { mutableStateOf(0) }
-    var users by remember { mutableStateOf<List<UserDto>>(emptyList()) }
+    var users by remember { mutableStateOf<List<AdminUserDto>>(emptyList()) }
     var logins by remember { mutableStateOf<List<LoginLogDto>>(emptyList()) }
     var loading by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
-    var toDelete by remember { mutableStateOf<UserDto?>(null) }
+    var toDelete by remember { mutableStateOf<AdminUserDto?>(null) }
     var deleting by remember { mutableStateOf(false) }
 
     val role by produceState<String?>(initialValue = null) {

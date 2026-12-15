@@ -33,7 +33,7 @@ interface ApiService {
 
     // USER MANAGEMENT (admin)
     @GET("auth/users")
-    suspend fun listUsers(): Response<List<UserDto>>
+    suspend fun listUsers(): Response<List<AdminUserDto>>
 
     @GET("auth/logins")
     suspend fun listLogins(

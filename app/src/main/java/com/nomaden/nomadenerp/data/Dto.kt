@@ -192,7 +192,7 @@ data class InviteDto(
     val usedAt: String? = null
 )
 
-data class UserDto(
+data class AdminUserDto(
     val id: Int,
     val username: String,
     val fullName: String,
