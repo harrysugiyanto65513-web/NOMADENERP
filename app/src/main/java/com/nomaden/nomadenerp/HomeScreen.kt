@@ -81,6 +81,17 @@ fun HomeScreen(
             }
 
             Spacer(modifier = Modifier.height(12.dp))
+
+            Button(
+                onClick = {
+                    onModuleClick("USER MANAGEMENT")
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("PENGGUNA & RIWAYAT LOGIN")
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
         }
 
         Spacer(modifier = Modifier.height(24.dp))
