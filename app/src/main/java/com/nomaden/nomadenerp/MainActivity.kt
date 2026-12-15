@@ -84,6 +84,8 @@ fun AppNavigation() {
                         "LIST PRODUK" -> navController.navigate("produk")
                         "INVITATION MANAGEMENT" ->
                             navController.navigate("invitation")
+                        "USER MANAGEMENT" ->
+                            navController.navigate("users")
 
                         else -> navController.navigate("module/$name")
                     }
@@ -100,6 +102,14 @@ fun AppNavigation() {
 
         composable("invitation") {
             InvitationScreen(
+                onBack = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable("users") {
+            UserManagementScreen(
                 onBack = {
                     navController.popBackStack()
                 }

@@ -191,3 +191,26 @@ data class InviteDto(
     val usedBy: String? = null,
     val usedAt: String? = null
 )
+
+data class UserDto(
+    val id: Int,
+    val username: String,
+    val fullName: String,
+    val role: String,
+    val createdAt: String? = null,
+    val inviteCode: String? = null,
+    val lastLoginAt: String? = null
+)
+
+data class LoginLogDto(
+    val id: Int,
+    val username: String,
+    val success: Boolean,
+    val ip: String = "",
+    val createdAt: String? = null
+)
+
+data class DeletedUserDto(
+    val id: Int,
+    val username: String
+)

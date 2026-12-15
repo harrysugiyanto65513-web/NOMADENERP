@@ -31,6 +31,20 @@ interface ApiService {
     @GET("auth/invites")
     suspend fun listInvites(): Response<List<InviteDto>>
 
+    // USER MANAGEMENT (admin)
+    @GET("auth/users")
+    suspend fun listUsers(): Response<List<UserDto>>
+
+    @GET("auth/logins")
+    suspend fun listLogins(
+        @Query("limit") limit: Int = 100
+    ): Response<List<LoginLogDto>>
+
+    @DELETE("auth/users/{id}")
+    suspend fun deleteUser(
+        @Path("id") id: Int
+    ): Response<DeletedUserDto>
+
     @GET("accounts")
     suspend fun listAccounts(
         @Query("server") server: Int? = null
