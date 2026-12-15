@@ -14,3 +14,23 @@
 .cxx
 local.properties
 local.properties
+
+# Android / Gradle generated files
+.gradle/
+**/build/
+.kotlin/
+.idea/
+.DS_Store
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+secrets.properties
+google-services.json
