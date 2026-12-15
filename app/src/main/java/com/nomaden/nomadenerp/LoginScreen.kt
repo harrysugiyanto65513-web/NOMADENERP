@@ -1,3 +1,4 @@
+
 package com.nomaden.nomadenerp
 
 import androidx.compose.foundation.Image
@@ -37,11 +38,17 @@ import com.nomaden.nomadenerp.data.TokenStore
 import kotlinx.coroutines.launch
 
 @Composable
-fun LoginScreen(onLoginSuccess: () -> Unit, onRegisterClick: () -> Unit) {
+fun LoginScreen(
+    onLoginSuccess: () -> Unit,
+    onRegisterClick: () -> Unit
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    var server by remember { mutableStateOf(TokenStore.DEFAULT_SERVER) }
+    var server by remember {
+        mutableStateOf(TokenStore.DEFAULT_SERVER)
+    }
+
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var errorMessage by remember { mutableStateOf<String?>(null) }
@@ -57,6 +64,7 @@ fun LoginScreen(onLoginSuccess: () -> Unit, onRegisterClick: () -> Unit) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+
         Image(
             painter = painterResource(id = R.drawable.nmd_logo),
             contentDescription = "Logo NOMADEN",
@@ -65,6 +73,7 @@ fun LoginScreen(onLoginSuccess: () -> Unit, onRegisterClick: () -> Unit) {
                 .fillMaxWidth(0.5f)
                 .aspectRatio(1f)
         )
+
         Spacer(modifier = Modifier.height(24.dp))
 
         OutlinedTextField(
@@ -74,6 +83,7 @@ fun LoginScreen(onLoginSuccess: () -> Unit, onRegisterClick: () -> Unit) {
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
+
         Spacer(modifier = Modifier.height(12.dp))
 
         OutlinedTextField(
@@ -83,6 +93,7 @@ fun LoginScreen(onLoginSuccess: () -> Unit, onRegisterClick: () -> Unit) {
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
+
         Spacer(modifier = Modifier.height(12.dp))
 
         OutlinedTextField(
@@ -93,34 +104,75 @@ fun LoginScreen(onLoginSuccess: () -> Unit, onRegisterClick: () -> Unit) {
             visualTransformation = PasswordVisualTransformation(),
             modifier = Modifier.fillMaxWidth()
         )
+
         Spacer(modifier = Modifier.height(16.dp))
 
         errorMessage?.let {
-            Text(text = it, color = MaterialTheme.colorScheme.error)
+            Text(
+                text = it,
+                color = MaterialTheme.colorScheme.error
+            )
             Spacer(modifier = Modifier.height(8.dp))
         }
 
         Button(
-            enabled = !loading && username.isNotBlank() && password.isNotBlank(),
+            enabled = !loading &&
+                    username.isNotBlank() &&
+                    password.isNotBlank(),
             onClick = {
                 loading = true
                 errorMessage = null
+
                 scope.launch {
                     try {
-                        TokenStore.saveServer(context, server.trim())
+                        TokenStore.saveServer(
+                            context,
+                            server.trim()
+                        )
+
                         ApiClient.reset()
-                        val api = ApiClient.api(context, TokenStore.getServer(context))
-                        val res = api.login(LoginRequest(username.trim(), password))
-                        if (res.isSuccessful && res.body() != null) {
-                            TokenStore.saveToken(context, res.body()!!.accessToken)
-                            onLoginSuccess()
-                        } else if (res.code() == 401) {
+
+                        val api = ApiClient.api(
+                            context,
+                            TokenStore.getServer(context)
+                        )
+
+                        val response = api.login(
+                            LoginRequest(
+                                username = username.trim(),
+                                password = password
+                            )
+                        )
+
+                        if (response.isSuccessful) {
+                            val loginData = response.body()
+
+                            if (loginData != null) {
+                                // Simpan access token
+                                TokenStore.saveToken(
+                                    context,
+                                    loginData.accessToken
+                                )
+
+                                // Simpan role pengguna
+                                TokenStore.saveRole(
+                                    context,
+                                    loginData.user.role
+                                )
+
+                                onLoginSuccess()
+                            } else {
+                                errorMessage = "Respons login kosong"
+                            }
+                        } else if (response.code() == 401) {
                             errorMessage = "Username atau password salah"
                         } else {
-                            errorMessage = "Server error (${res.code()})"
+                            errorMessage = "Server error (${response.code()})"
                         }
+
                     } catch (e: Exception) {
-                        errorMessage = "Tidak dapat terhubung ke server. Cek alamat dan WiFi."
+                        errorMessage =
+                            "Tidak dapat terhubung ke server. Cek alamat dan WiFi."
                     } finally {
                         loading = false
                     }
@@ -128,11 +180,16 @@ fun LoginScreen(onLoginSuccess: () -> Unit, onRegisterClick: () -> Unit) {
             },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text(if (loading) "Memproses..." else "Login")
+            Text(
+                if (loading) "Memproses..." else "Login"
+            )
         }
 
         Spacer(modifier = Modifier.height(8.dp))
-        TextButton(onClick = onRegisterClick) {
+
+        TextButton(
+            onClick = onRegisterClick
+        ) {
             Text("Belum punya akun? Daftar")
         }
     }

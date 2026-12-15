@@ -1,3 +1,4 @@
+
 package com.nomaden.nomadenerp.data
 
 import retrofit2.Response
@@ -12,20 +13,94 @@ import retrofit2.http.Query
 interface ApiService {
 
     @POST("auth/login")
-    suspend fun login(@Body body: LoginRequest): Response<LoginResponse>
+    suspend fun login(
+        @Body body: LoginRequest
+    ): Response<LoginResponse>
 
     @POST("auth/register")
-    suspend fun register(@Body body: RegisterRequest): Response<RegisterResponse>
+    suspend fun register(
+        @Body body: RegisterRequest
+    ): Response<RegisterResponse>
+
+    // INVITATION MANAGEMENT
+    @POST("auth/invites")
+    suspend fun createInvite(
+        @Body body: CreateInviteRequest
+    ): Response<InviteDto>
+
+    @GET("auth/invites")
+    suspend fun listInvites(): Response<List<InviteDto>>
 
     @GET("accounts")
-    suspend fun listAccounts(@Query("server") server: Int? = null): Response<List<AccountDto>>
+    suspend fun listAccounts(
+        @Query("server") server: Int? = null
+    ): Response<List<AccountDto>>
 
     @POST("accounts")
-    suspend fun createAccount(@Body body: AccountRequest): Response<AccountDto>
+    suspend fun createAccount(
+        @Body body: AccountRequest
+    ): Response<AccountDto>
 
     @PUT("accounts/{id}")
-    suspend fun updateAccount(@Path("id") id: Int, @Body body: AccountRequest): Response<AccountDto>
+    suspend fun updateAccount(
+        @Path("id") id: Int,
+        @Body body: AccountRequest
+    ): Response<AccountDto>
 
     @DELETE("accounts/{id}")
-    suspend fun deleteAccount(@Path("id") id: Int): Response<Unit>
+    suspend fun deleteAccount(
+        @Path("id") id: Int
+    ): Response<Unit>
+
+    @GET("products")
+    suspend fun listProducts(): Response<List<ProductDto>>
+
+    @POST("products")
+    suspend fun createProduct(
+        @Body body: ProductRequest
+    ): Response<ProductDto>
+
+    @PUT("products/{id}")
+    suspend fun updateProduct(
+        @Path("id") id: Int,
+        @Body body: ProductRequest
+    ): Response<ProductDto>
+
+    @DELETE("products/{id}")
+    suspend fun deleteProduct(
+        @Path("id") id: Int
+    ): Response<Unit>
+
+    @GET("orders")
+    suspend fun listOrders(
+        @Query("status") status: String? = null
+    ): Response<List<OrderDto>>
+
+    @POST("orders")
+    suspend fun createOrder(
+        @Body body: OrderCreateRequest
+    ): Response<OrderDto>
+
+    @POST("orders/parse")
+    suspend fun parseOrder(
+        @Body body: ParseRequest
+    ): Response<ParseResponse>
+
+    @PUT("orders/{id}")
+    suspend fun updateOrder(
+        @Path("id") id: Int,
+        @Body body: OrderUpdateRequest
+    ): Response<OrderDto>
+
+    @DELETE("orders/{id}")
+    suspend fun deleteOrder(
+        @Path("id") id: Int
+    ): Response<Unit>
+
+    @GET("orders/sales")
+    suspend fun salesSummary(
+        @Query("period") period: String,
+        @Query("from") from: String,
+        @Query("to") to: String
+    ): Response<SalesSummaryDto>
 }
