@@ -13,14 +13,30 @@ import com.nomaden.nomadenerp.data.LoginLogDto
 import com.nomaden.nomadenerp.data.TokenStore
 import com.nomaden.nomadenerp.data.UserDto
 import kotlinx.coroutines.launch
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 private fun serverMessage(raw: String?, fallback: String): String {
-    val m = raw?.let { Regex("\"message\"\\s*:\\s*\"([^\"]+)\"").find(it)?.groupValues?.get(1) }
+    val m = raw?.let { Regex("\\\"message\\\"\\s*:\\s*\\\"([^\\\"]+)\\\"").find(it)?.groupValues?.get(1) }
     return m ?: fallback
 }
 
-private fun shortTime(iso: String?): String =
-    iso?.replace("T", " ")?.substringBefore(".")?.removeSuffix("Z")?.plus(" UTC") ?: "-"
+private val wibFormatter: DateTimeFormatter =
+    DateTimeFormatter.ofPattern("dd MMM yyyy, HH:mm:ss 'WIB'", Locale("id", "ID"))
+
+private fun shortTime(iso: String?): String {
+    if (iso.isNullOrBlank()) return "-"
+    return runCatching {
+        Instant.parse(iso)
+            .atZone(ZoneId.of("Asia/Jakarta"))
+            .format(wibFormatter)
+    }.getOrElse {
+        // Jangan menampilkan label WIB pada timestamp yang gagal diparse.
+        iso
+    }
+}
 
 @Composable
 fun UserManagementScreen(
