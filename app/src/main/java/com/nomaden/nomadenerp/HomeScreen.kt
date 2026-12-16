@@ -1,4 +1,3 @@
-
 package com.nomaden.nomadenerp
 
 import androidx.compose.foundation.layout.*
@@ -15,9 +14,10 @@ import com.nomaden.nomadenerp.data.ApiClient
 import com.nomaden.nomadenerp.data.TokenStore
 import kotlinx.coroutines.launch
 
-// Menu utama
-private val menuItems = listOf(
-    "STOCK" to "STOCK",
+// Menu utama untuk user (key untuk navigasi to label yang tampil)
+private val userMenuItems = listOf(
+    "STOCK" to "STOCK BBC",
+    "STOCK_ACC" to "STOCK ACC",
     "ORDER" to "ORDER",
     "SALES" to "REKAP SALES",
     "PRODUCTION" to "PRODUCTION",
@@ -58,40 +58,47 @@ fun HomeScreen(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        menuItems.forEach { (key, label) ->
-            Button(
-                onClick = { onModuleClick(key) },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(label)
+        when {
+            // Role belum terbaca: tampilkan loading, jangan tampilkan menu apa pun
+            userRole == null -> {
+                CircularProgressIndicator()
+                Spacer(modifier = Modifier.height(12.dp))
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
-        }
+            // Admin: hanya mengelola undangan, pengguna, dan riwayat login
+            isAdmin -> {
+                Button(
+                    onClick = { onModuleClick("INVITATION MANAGEMENT") },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("INVITATION MANAGEMENT")
+                }
 
-        // Menu khusus admin
-        if (isAdmin) {
-            Button(
-                onClick = {
-                    onModuleClick("INVITATION MANAGEMENT")
-                },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("INVITATION MANAGEMENT")
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Button(
+                    onClick = { onModuleClick("USER MANAGEMENT") },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("PENGGUNA & RIWAYAT LOGIN")
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            // User: semua menu kerja
+            else -> {
+                userMenuItems.forEach { (key, label) ->
+                    Button(
+                        onClick = { onModuleClick(key) },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(label)
+                    }
 
-            Button(
-                onClick = {
-                    onModuleClick("USER MANAGEMENT")
-                },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("PENGGUNA & RIWAYAT LOGIN")
+                    Spacer(modifier = Modifier.height(12.dp))
+                }
             }
-
-            Spacer(modifier = Modifier.height(12.dp))
         }
 
         Spacer(modifier = Modifier.height(24.dp))
