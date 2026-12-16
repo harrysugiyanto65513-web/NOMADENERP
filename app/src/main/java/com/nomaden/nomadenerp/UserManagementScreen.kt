@@ -19,7 +19,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 private fun serverMessage(raw: String?, fallback: String): String {
-    val m = raw?.let { Regex("\\\"message\\\"\\s*:\\s*\\\"([^\\\"]+)\\\"").find(it)?.groupValues?.get(1) }
+    val m = raw?.let { Regex("\"message\"\\s*:\\s*\"([^\"]+)\"").find(it)?.groupValues?.get(1) }
     return m ?: fallback
 }
 
