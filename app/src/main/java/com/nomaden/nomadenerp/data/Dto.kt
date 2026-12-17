@@ -43,6 +43,7 @@ data class AccountDto(
     val vgNextUpdate: Double,
     val devId: String,
     val email: String,
+    val keterangan: String = "",
     val version: Int
 )
 
@@ -54,6 +55,7 @@ data class AccountRequest(
     val vgNextUpdate: Double,
     val devId: String,
     val email: String,
+    val keterangan: String = "",
     val version: Int? = null
 )
 
