@@ -284,6 +284,8 @@ private fun AccountCard(row: AccountDto, onClick: () -> Unit) {
         CopyBox(label = "DEV ID", value = row.devId)
         Spacer(modifier = Modifier.height(6.dp))
         CopyBox(label = "EMAIL", value = row.email)
+        Spacer(modifier = Modifier.height(6.dp))
+        CopyBox(label = "KETERANGAN", value = row.keterangan)
     }
 }
 
@@ -372,6 +374,7 @@ private fun AccountFormDialog(
     var cv by remember { mutableStateOf(initial?.let { formatQty(it.currentVg) } ?: "0") }
     var devId by remember { mutableStateOf(initial?.devId ?: "") }
     var email by remember { mutableStateOf(initial?.email ?: "") }
+    var keterangan by remember { mutableStateOf(initial?.keterangan ?: "") }
     var saving by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
 
@@ -395,6 +398,7 @@ private fun AccountFormDialog(
                 FormField("CV (Current VG)", cv) { cv = it }
                 FormField("DEV ID", devId, numeric = false) { devId = it }
                 FormField("EMAIL", email, numeric = false) { email = it }
+                FormField("KETERANGAN", keterangan, numeric = false) { keterangan = it }
 
                 Text(
                     text = "TBBC otomatis: ${formatQty(preview)}",
@@ -447,6 +451,7 @@ private fun AccountFormDialog(
                         vgNextUpdate = vnuCalc,
                         devId = devId.trim(),
                         email = email.trim(),
+                        keterangan = keterangan.trim(),
                         version = initial?.version
                     )
                     scope.launch {
